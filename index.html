@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ShopEase — Modern E-Commerce Demo</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Animate.css -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <!-- WOW.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js"></script>
+  <!-- Bootstrap JS bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <style>
+    /* ========== THEME VARIABLES ========== */
+    :root{
+      --bg: #f7fbff;
+      --card: #ffffff;
+      --muted: #61708a;
+      --text: #0f1724;
+      --accent: #2563eb;
+      --accent-2: #06b6d4;
+      --radius: 12px;
+      --glass: rgba(255,255,255,0.7);
+    }
+    body.dark {
+      --bg: #0b1220;
+      --card: #0f1724;
+      --muted: #9aa8c1;
+      --text: #e6eef8;
+      --accent: #6c7cff;
+      --accent-2: #00d0ff;
+      --glass: rgba(255,255,255,0.04);
+    }
+
+    /* ========== GLOBAL ========== */
+    *{box-sizing:border-box}
+    body{
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      margin:0; background: linear-gradient(180deg, var(--bg) 0%, #ffffff 100%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      scroll-behavior:smooth;
+    }
+    a { text-decoration:none; }
+
+    /* ========== NAVBAR (Professional) ========== */
+    .navbar {
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid rgba(15,23,42,0.04);
+    }
+    body.dark .navbar {
+      background: rgba(12,16,24,0.7);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:700; color:var(--accent); }
+    .brand .logo {
+      width:44px; height:44px; border-radius:9px; display:grid; place-items:center;
+      color:white; font-weight:800;
+      background: linear-gradient(135deg,var(--accent),var(--accent-2));
+      box-shadow: 0 8px 30px rgba(37,99,235,0.08);
+    }
+    .nav-link { color:var(--text); }
+    body.dark .nav-link { color:var(--text); }
+    .cart-badge { position:relative; }
+    .cart-count {
+      position:absolute; top:-6px; right:-10px; background:var(--accent-2); color:#001;
+      font-weight:700; font-size:11px; padding:3px 6px; border-radius:999px;
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      min-height:68vh; display:flex; align-items:center; position:relative; overflow:hidden;
+    }
+    .hero .bg {
+      position:absolute; inset:0; background-position:center; background-size:cover; z-index:0;
+      filter: saturate(1.02) contrast(.95);
+    }
+    .hero .overlay {
+      position:absolute; inset:0; background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.3));
+      z-index:1;
+    }
+    body.dark .hero .overlay {
+      background: linear-gradient(180deg, rgba(2,6,23,0.6), rgba(2,6,23,0.25));
+    }
+    .hero .container { position:relative; z-index:2; }
+    .hero h1 { font-size:2.4rem; font-weight:800; color:var(--text); }
+    body.dark .hero h1 { color:var(--text); }
+    .hero p.lead { color:var(--muted); margin-top:8px; }
+
+    .btn-primary-grad {
+      background: linear-gradient(90deg,var(--accent),var(--accent-2));
+      color:white; border:none; border-radius:40px; padding:.6rem 1rem; font-weight:700;
+      box-shadow: 0 12px 30px rgba(37,99,235,0.08);
+    }
+    .btn-outline-slim { border-radius:40px; padding:.45rem .8rem; border:1px solid rgba(15,23,42,0.06); }
+
+    /* ========== SECTION TITLES ========== */
+    .section-title { color:var(--accent); font-weight:800; margin-bottom:1rem; }
+
+    /* ========== CARDS & GRID ========== */
+    .card-ghost {
+      background: linear-gradient(180deg,var(--card), rgba(255,255,255,0.02));
+      border-radius: var(--radius); border:1px solid rgba(15,23,42,0.04); padding:16px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.04);
+    }
+    body.dark .card-ghost { border:1px solid rgba(255,255,255,0.04); box-shadow:0 8px 30px rgba(2,6,23,0.08); }
+
+    .product-img { height:220px; object-fit:cover; border-radius:10px; width:100%; }
+    .badge-sale { background: linear-gradient(90deg,#ff7a59,#ffb86b); color:white; padding:6px 10px; border-radius:10px; font-weight:700; font-size:.8rem; }
+
+    /* ========== PRODUCT GRID & CART ========== */
+    .product-card { border-radius:12px; overflow:hidden; border:1px solid rgba(15,23,42,0.04); }
+    body.dark .product-card { border:1px solid rgba(255,255,255,0.04); }
+    .price { font-weight:800; color:var(--accent); }
+    .old-price { text-decoration:line-through; color:var(--muted); font-size:.9rem; }
+
+    /* cart sidebar */
+    .cart-panel { position:fixed; right:20px; top:80px; width:360px; max-width:92%; z-index:1050; display:none; }
+    .cart-panel.open { display:block; }
+    .cart-panel .panel { background:var(--card); border-radius:14px; padding:14px; box-shadow:0 20px 50px rgba(2,6,23,0.15); border:1px solid rgba(15,23,42,0.06); }
+    body.dark .cart-panel .panel { border:1px solid rgba(255,255,255,0.04); }
+
+    .cart-item { display:flex; gap:12px; align-items:center; padding:8px 0; border-bottom:1px solid rgba(15,23,42,0.03); }
+    body.dark .cart-item { border-bottom:1px solid rgba(255,255,255,0.03); }
+    .cart-thumb { width:64px; height:64px; object-fit:cover; border-radius:8px; }
+
+    /* ========== HERO BADGES / TRUST ========== */
+    .trust { display:flex; gap:8px; align-items:center; color:var(--muted); margin-top:14px; }
+    .trust img{ width:38px; height:38px; border-radius:8px; object-fit:cover; }
+
+    /* ========== GALLERY ========== */
+    .gallery-img { height:160px; width:100%; object-fit:cover; border-radius:10px; }
+
+    /* ========== TESTIMONIALS ========== */
+    .testimonial { border-radius:12px; padding:18px; border:1px solid rgba(15,23,42,0.04); background:var(--card); }
+    .avatar { width:56px; height:56px; border-radius:12px; object-fit:cover; }
+
+    /* ========== FOOTER ========== */
+    footer {
+      background: linear-gradient(90deg,var(--accent),var(--accent-2));
+      color:white; padding:28px 0; margin-top:40px;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 992px){
+      .product-img { height:180px; }
+      .cart-panel { right:10px; top:70px; width:320px; }
+    }
+    @media (max-width: 576px){
+      .hero h1 { font-size:1.4rem; }
+      .cart-panel { position:fixed; bottom:10px; right:10px; width:95%; top:auto; }
+      .hero { min-height:52vh; padding:24px 0; }
+    }
+
+    /* subtle scrollbar */
+    ::-webkit-scrollbar { width:8px; height:8px; }
+    ::-webkit-scrollbar-thumb { background: rgba(15,23,42,0.06); border-radius:8px; }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="navbar navbar-expand-lg sticky-top py-2" style="z-index:999;">
+    <div class="container">
+      <a class="brand me-3" href="#">
+        <div class="logo">SE</div>
+        <div>
+          <div style="font-size:0.95rem">ShopEase</div>
+          <small style="display:block; margin-top:-4px; color:var(--muted); font-weight:600;">Simple. Fast. Beautiful.</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navmenu" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon">☰</span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navmenu">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link" href="#hero">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#products">Products</a></li>
+          <li class="nav-item"><a class="nav-link" href="#how">How it works</a></li>
+          <li class="nav-item"><a class="nav-link" href="#testimonials">Reviews</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+          <li class="nav-item ms-3">
+            <button id="themeToggle" class="btn btn-outline-slim">Toggle Theme</button>
+          </li>
+          <li class="nav-item ms-2">
+            <button id="openCart" class="btn btn-primary-grad cart-badge">
+              Cart
+              <span id="cartCount" class="cart-count">0</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero" class="hero">
+    <div class="bg" style="background-image:url('images/1.avif');"></div>
+    <div class="overlay"></div>
+
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-6 wow animate__animated animate__fadeInLeft" data-wow-delay="0.12s">
+          <h1>Shop with confidence — curated products, fast checkout</h1>
+          <p class="lead">A professional e-commerce demo with beautiful UI, animations, and a smooth cart experience. Try adding items to the cart and toggle dark theme.</p>
+          <div class="mt-4 d-flex gap-2">
+            <a href="#products" class="btn btn-primary-grad">Shop Products</a>
+            <a href="#how" class="btn btn-outline-slim">How it Works</a>
+          </div>
+
+          <div class="trust mt-4">
+            <div style="font-weight:700; color:var(--muted);">Trusted by</div>
+            <img src="images/b.jpeg" alt="">
+            <img src="images/c.jpeg" alt="">
+            <img src="images/2.avif" alt="">
+          </div>
+        </div>
+
+        <div class="col-lg-6 wow animate__animated animate__fadeInRight" data-wow-delay="0.2s">
+          <div class="card-ghost">
+            <div class="row g-2">
+              <div class="col-6">
+                <img src="images/e.jpeg" class="img-fluid rounded" alt="hero-1">
+              </div>
+              <div class="col-6">
+                <img src="images/d.jpeg" class="img-fluid rounded" alt="hero-3">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section id="categories" class="py-5">
+    <div class="container">
+      <h2 class="section-title text-center wow animate__animated animate__fadeInUp">Categories</h2>
+      <div class="row g-3 justify-content-center">
+        <div class="col-md-3 wow animate__animated animate__zoomIn">
+          <div class="card card-ghost text-center p-3">
+            <img src="images/f.jpeg" style="width: 233px; height: 266px;" class="img-fluid rounded mb-2" alt="cat1">
+            <h6>Accessories</h6>
+            <p class="text-muted small mb-0">Stylish essentials</p>
+          </div>
+        </div>
+        <div class="col-md-3 wow animate__animated animate__zoomIn" data-wow-delay="0.12s">
+          <div class="card card-ghost text-center p-3">
+            <img src="images/g.jpeg" class="img-fluid rounded mb-2" alt="cat2">
+            <h6>Electronics</h6>
+            <p class="text-muted small mb-0">Top gadgets</p>
+          </div>
+        </div>
+        <div class="col-md-3 wow animate__animated animate__zoomIn" data-wow-delay="0.24s">
+          <div class="card card-ghost text-center p-3">
+            <img src="images/h.jpeg" class="img-fluid rounded mb-2" alt="cat3">
+            <h6>Home</h6>
+            <p class="text-muted small mb-0">Decor & more</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section id="products" class="py-5" style="background:#f7fbff;">
+    <div class="container">
+      <h2 class="section-title text-center wow animate__animated animate__fadeInUp">Featured Products</h2>
+
+      <div class="row g-4" id="productGrid">
+        <!-- Products inserted by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- DEALS / PROMO -->
+  <section id="deals" class="py-5">
+    <div class="container">
+      <div class="card-ghost p-4 wow animate__animated animate__fadeInUp">
+        <div class="row align-items-center">
+          <div class="col-md-8">
+            <h4>Limited Time Deal — Up to 30% off</h4>
+            <p class="text-muted mb-0">Get curated picks with exclusive discounts. Add to cart and enjoy the demo checkout.</p>
+          </div>
+          <div class="col-md-4 text-md-end">
+            <button class="btn btn-primary-grad" id="applyDeal">Apply Deal</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="py-5" style="background:#f7fbff;">
+    <div class="container">
+      <h2 class="section-title text-center wow animate__animated animate__fadeInUp">How It Works</h2>
+      <div class="row g-4">
+        <div class="col-md-4 wow animate__animated animate__fadeInUp">
+          <div class="card card-ghost p-3 text-center">
+            <div style="font-size:28px; font-weight:800; color:var(--accent)">1</div>
+            <h6 class="mt-2">Browse products</h6>
+            <p class="text-muted small">Explore curated categories and product details.</p>
+          </div>
+        </div>
+        <div class="col-md-4 wow animate__animated animate__fadeInUp" data-wow-delay="0.12s">
+          <div class="card card-ghost p-3 text-center">
+            <div style="font-size:28px; font-weight:800; color:var(--accent)">2</div>
+            <h6 class="mt-2">Add to cart</h6>
+            <p class="text-muted small">Add items and manage quantities in an easy cart.</p>
+          </div>
+        </div>
+        <div class="col-md-4 wow animate__animated animate__fadeInUp" data-wow-delay="0.24s">
+          <div class="card card-ghost p-3 text-center">
+            <div style="font-size:28px; font-weight:800; color:var(--accent)">3</div>
+            <h6 class="mt-2">Checkout</h6>
+            <p class="text-muted small">Simulated checkout — demo confirmation and export order JSON.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials" class="py-5">
+    <div class="container">
+      <h2 class="section-title text-center wow animate__animated animate__fadeInUp">What Customers Say</h2>
+      <div class="row g-3">
+        <div class="col-md-4 wow animate__animated animate__fadeInUp">
+          <div class="testimonial">
+            <div class="d-flex gap-3">
+              <img class="avatar" src="images/b.jpeg" alt="">
+              <div>
+                <strong>Amna R.</strong>
+                <div class="text-muted small">"Beautiful design and fast checkout — great demo!"</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 wow animate__animated animate__fadeInUp" data-wow-delay="0.12s">
+          <div class="testimonial">
+            <div class="d-flex gap-3">
+              <img class="avatar" src="images/c.jpeg" alt="">
+              <div>
+                <strong>Bilal S.</strong>
+                <div class="text-muted small">"Easy to use and looks professional — perfect for portfolios."</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 wow animate__animated animate__fadeInUp" data-wow-delay="0.24s">
+          <div class="testimonial">
+            <div class="d-flex gap-3">
+              <img class="avatar" src="images/4.jpeg" alt="">
+              <div>
+                <strong>Sara K.</strong>
+                <div class="text-muted small">"Cart behavior and animations are smooth — nice touch."</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="py-5" style="background:#f7fbff;">
+    <div class="container">
+      <h2 class="section-title text-center wow animate__animated animate__fadeInUp">FAQ</h2>
+      <div class="row justify-content-center">
+        <div class="col-md-8 wow animate__animated animate__fadeInUp">
+          <div class="card card-ghost p-3">
+            <h6>Is this a real store?</h6>
+            <p class="text-muted">This is a demo e-commerce site for portfolio purposes. Checkout is simulated and no payments are processed.</p>
+            <h6>Are images free to use?</h6>
+            <p class="text-muted">Images are loaded from Unsplash and serve as demo content.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section id="newsletter" class="py-5">
+    <div class="container">
+      <div class="card card-ghost p-4 text-center wow animate__animated animate__fadeInUp">
+        <h3>Join our newsletter</h3>
+        <p class="text-muted">Get updates about new products and demo features.</p>
+        <div class="row justify-content-center mt-3">
+          <div class="col-md-6">
+            <div class="input-group">
+              <input id="newsletterEmail" type="email" class="form-control" placeholder="you@example.com">
+              <button id="newsletterBtn" class="btn btn-primary-grad">Subscribe</button>
+            </div>
+            <small id="newsletterMsg" class="d-block mt-2 text-muted"></small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="py-5" style="background:#f7fbff;">
+    <div class="container">
+      <h2 class="section-title text-center wow animate__animated animate__fadeInUp">Contact Us</h2>
+      <div class="row justify-content-center">
+        <div class="col-md-8 wow animate__animated animate__fadeInUp">
+          <div class="card card-ghost p-4">
+            <form id="contactForm">
+              <div class="row g-2">
+                <div class="col-md-6"><input id="cName" class="form-control" placeholder="Your name" required></div>
+                <div class="col-md-6"><input id="cEmail" type="email" class="form-control" placeholder="Email" required></div>
+                <div class="col-12"><textarea id="cMsg" class="form-control" rows="4" placeholder="Message" required></textarea></div>
+                <div class="col-12 text-end"><button class="btn btn-primary-grad" type="submit">Send Message</button></div>
+                <div class="col-12"><small id="contactResult" class="text-muted"></small></div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center">
+      <div style="font-weight:700; color:white;">ShopEase</div>
+      <div class="text-white small">© 2025 ShopEase • Demo project • Built with HTML/CSS/JS/jQuery/Bootstrap</div>
+    </div>
+  </footer>
+
+  <!-- CART PANEL (floating) -->
+  <div class="cart-panel" id="cartPanel" role="dialog" aria-hidden="true">
+    <div class="panel">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <strong>Your Cart</strong>
+        <div>
+          <button id="closeCart" class="btn btn-sm btn-outline-secondary">Close</button>
+        </div>
+      </div>
+      <div id="cartItems" style="max-height:320px; overflow:auto; margin-bottom:10px;"></div>
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div><small class="text-muted">Subtotal</small><div id="cartSubtotal" style="font-weight:800; font-size:1.05rem">₹0</div></div>
+        <div style="width:120px;">
+          <button id="checkoutBtn" class="btn btn-primary-grad w-100">Checkout</button>
+        </div>
+      </div>
+      <div class="text-muted small">Cart stored locally in your browser (demo).</div>
+    </div>
+  </div>
+
+  <!-- ========== SCRIPTS ========== -->
+  <script>
+    new WOW().init();
+
+    (function($){
+      // ========== DATA: sample products ==========
+      const products = [
+        { id: 'p1', title:'Sleek Headphones', price:2999, oldPrice:3999, img:'images/7.avif', tag:'Electronics'},
+        { id: 'p2', title:'Minimal Desk Lamp', price:2499, oldPrice:0, img:'images/8.avif', tag:'Home'},
+        { id: 'p3', title:'Comfort Mug', price:499, oldPrice:699, img:'images/9.avif', tag:'Accessories'},
+        { id: 'p4', title:'Wireless Mouse', price:1199, oldPrice:1499, img:'images/10.avif', tag:'Electronics'},
+        { id: 'p5', title:'Notebook Set', price:699, oldPrice:0, img:'images/i.jpeg', tag:'Accessories'},
+        { id: 'p6', title:'Cozy Throw', price:1999, oldPrice:2499, img:'images/j.jpeg', tag:'Home'}
+      ];
+
+      // ========== Storage & state ==========
+      const CART_KEY = 'shopease_cart_v1';
+      let cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+
+      // ========== DOM refs ==========
+      const $productGrid = $('#productGrid'), $cartPanel = $('#cartPanel'), $cartItems = $('#cartItems');
+      const $cartCount = $('#cartCount'), $cartSubtotal = $('#cartSubtotal');
+
+      // ========== render products ==========
+      function renderProducts(){
+        $productGrid.empty();
+        products.forEach((p, idx) => {
+          const sale = p.oldPrice && p.oldPrice > p.price ? `<div class="badge-sale position-absolute" style="right:12px; top:12px;">-${Math.round((1-(p.price/p.oldPrice))*100)}%</div>` : '';
+          const col = $(`
+            <div class="col-md-4">
+              <div class="product-card card-ghost p-0 position-relative wow animate__animated animate__fadeInUp" data-wow-delay="${0.08*idx}s">
+                ${sale}
+                <img src="${p.img}" class="product-img" alt="${escapeHtml(p.title)}">
+                <div class="p-3">
+                  <h5 style="margin-bottom:6px">${escapeHtml(p.title)}</h5>
+                  <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                      <div class="price">₹${formatPrice(p.price)}</div>
+                      ${p.oldPrice ? `<div class="old-price">₹${formatPrice(p.oldPrice)}</div>` : ''}
+                    </div>
+                    <div>
+                      <button class="btn btn-sm btn-outline-secondary me-2 viewBtn" data-id="${p.id}">View</button>
+                      <button class="btn btn-sm btn-primary-grad addBtn" data-id="${p.id}">Add</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `);
+          $productGrid.append(col);
+        });
+      }
+
+      // ========== helpers ==========
+      function escapeHtml(t){ return $('<div>').text(t).html(); }
+      function formatPrice(n){ return Number(n).toLocaleString('en-IN'); }
+      function saveCart(){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); updateCartUI(); }
+      function openCart(){ $cartPanel.addClass('open'); $cartPanel.attr('aria-hidden','false'); }
+      function closeCart(){ $cartPanel.removeClass('open'); $cartPanel.attr('aria-hidden','true'); }
+
+      // ========== cart UI ==========
+      function updateCartUI(){
+        $cartItems.empty();
+        if(cart.length === 0){
+          $cartItems.html('<div class="text-muted small py-3">Your cart is empty.</div>');
+        } else {
+          cart.forEach(item => {
+            const p = products.find(x=>x.id===item.pid);
+            const node = $(`
+              <div class="cart-item">
+                <img src="${p.img}" class="cart-thumb" alt="${escapeHtml(p.title)}">
+                <div style="flex:1;">
+                  <div style="font-weight:700">${escapeHtml(p.title)}</div>
+                  <div class="text-muted small">₹${formatPrice(p.price)} x ${item.qty}</div>
+                </div>
+                <div class="text-end">
+                  <div style="font-weight:800">₹${formatPrice(p.price*item.qty)}</div>
+                  <div class="mt-1 d-flex gap-1 justify-content-end">
+                    <button class="btn btn-sm btn-outline-secondary qtyDec" data-id="${item.pid}">−</button>
+                    <button class="btn btn-sm btn-outline-secondary qtyInc" data-id="${item.pid}">+</button>
+                    <button class="btn btn-sm btn-outline-danger removeItem" data-id="${item.pid}">Remove</button>
+                  </div>
+                </div>
+              </div>
+            `);
+            $cartItems.append(node);
+          });
+        }
+
+        const subtotal = cart.reduce((s,i)=> {
+          const p = products.find(x=>x.id===i.pid); return s + (p.price * i.qty);
+        }, 0);
+        $cartSubtotal.text('₹' + formatPrice(subtotal));
+        $cartCount.text(cart.reduce((s,i)=>s+i.qty,0));
+      }
+
+      // ========== cart actions ==========
+      function addToCart(pid, qty=1){
+        const existing = cart.find(i => i.pid === pid);
+        if(existing) existing.qty += qty; else cart.push({ pid, qty });
+        saveCart(); openCart();
+      }
+      function changeQty(pid, delta){
+        cart = cart.map(i => i.pid === pid ? {...i, qty: Math.max(1, i.qty + delta)} : i);
+        saveCart();
+      }
+      function removeFromCart(pid){
+        cart = cart.filter(i => i.pid !== pid);
+        saveCart();
+      }
+      function clearCart(){ cart = []; saveCart(); }
+
+      // ========== events ==========
+      $(document).on('click', '.addBtn', function(){ const id = $(this).data('id'); addToCart(id,1); });
+      $(document).on('click', '.viewBtn', function(){
+        const id = $(this).data('id'); const p = products.find(x=>x.id===id);
+        showProductModal(p);
+      });
+
+      $('#openCart').on('click', function(){ openCart(); });
+      $('#closeCart').on('click', function(){ closeCart(); });
+      $(document).on('click', '.qtyInc', function(){ changeQty($(this).data('id'), 1); });
+      $(document).on('click', '.qtyDec', function(){ changeQty($(this).data('id'), -1); });
+      $(document).on('click', '.removeItem', function(){ removeFromCart($(this).data('id')); });
+
+      $('#checkoutBtn').on('click', function(){
+        if(cart.length === 0){ alert('Cart is empty. Add items to checkout.'); return; }
+        // Demo: export order JSON and clear cart
+        const order = {
+          id: 'ord_' + Date.now().toString(36),
+          created: new Date().toISOString(),
+          items: cart.map(i => ({ product: products.find(p=>p.id===i.pid).title, qty:i.qty }))
+        };
+        const blob = new Blob([JSON.stringify(order, null, 2)], {type:'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'order.json'; a.click();
+        URL.revokeObjectURL(url);
+        alert('Checkout simulated — order JSON downloaded (demo).');
+        clearCart(); closeCart();
+      });
+
+      // apply promo
+      $('#applyDeal').on('click', function(){
+        alert('Deal applied in demo — prices are illustrative.');
+      });
+
+      // import/export handled inside product manager (not needed here)
+
+      // product modal (simple)
+      function showProductModal(p){
+        const modalHtml = $(`
+          <div class="modal fade" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+              <div class="modal-content">
+                <div class="modal-body p-0">
+                  <div class="row g-0">
+                    <div class="col-md-6">
+                      <img src="${p.img}" alt="${escapeHtml(p.title)}" class="img-fluid w-100" style="height:100%; object-fit:cover;">
+                    </div>
+                    <div class="col-md-6 p-4">
+                      <h4>${escapeHtml(p.title)}</h4>
+                      <p class="text-muted">Category: ${escapeHtml(p.tag)}</p>
+                      <div class="mb-3">
+                        <div style="font-weight:800; font-size:1.2rem">₹${formatPrice(p.price)}</div>
+                        ${p.oldPrice ? `<div class="old-price">₹${formatPrice(p.oldPrice)}</div>` : ''}
+                      </div>
+                      <p class="text-muted">High-quality product photography used for demo. Replace images/description to match real store items.</p>
+                      <div class="d-flex gap-2">
+                        <button class="btn btn-primary-grad addNow">Add to cart</button>
+                        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `);
+
+        modalHtml.find('.addNow').on('click', function(){ addToCart(p.id, 1); modalHtml.modal('hide'); });
+        modalHtml.on('hidden.bs.modal', function(){ modalHtml.remove(); });
+        $('body').append(modalHtml);
+        modalHtml.modal('show');
+      }
+
+      // theme toggle
+      $('#themeToggle').on('click', function(){
+        $('body').toggleClass('dark');
+        localStorage.setItem('shopease_theme', $('body').hasClass('dark') ? 'dark' : 'light');
+      });
+      // load theme
+      if(localStorage.getItem('shopease_theme') === 'dark') $('body').addClass('dark');
+
+      // newsletter
+      $('#newsletterBtn').on('click', function(){
+        const em = $('#newsletterEmail').val().trim();
+        if(!em || !em.includes('@')) { $('#newsletterMsg').text('Enter a valid email'); return; }
+        $('#newsletterMsg').text('Thanks — demo subscription saved.');
+        $('#newsletterEmail').val('');
+        setTimeout(()=> $('#newsletterMsg').text(''), 3000);
+      });
+
+      // contact form
+      $('#contactForm').on('submit', function(e){
+        e.preventDefault();
+        $('#contactResult').text('Message sent (demo). Thank you!');
+        $('#cName,#cEmail,#cMsg').val('');
+        setTimeout(()=> $('#contactResult').text(''), 3500);
+      });
+
+      // initial render
+      renderProducts();
+      updateCartUI();
+
+      // accessibility: close cart on click outside (simple)
+      $(document).on('click', function(e){
+        if(!$(e.target).closest('#cartPanel, #openCart').length) closeCart();
+      });
+
+      // persist cart changes when quantity changed via mapping
+      // watch cart changes through saveCart() called in functions
+
+    })(jQuery);
+  </script>
+</body>
+</html>
