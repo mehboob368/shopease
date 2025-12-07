@@ -24,7 +24,7 @@ The platform features beautiful animations, category-wise product listings, and 
 ---
 
 ## 🚀 Live Demo
-🔗 [View ShopEase Website](https://mehboob368.github.io/ShopEase/)
+🔗 [View ShopEase Website](https://mehboob368.github.io/shopease/)
 
 ---
 
